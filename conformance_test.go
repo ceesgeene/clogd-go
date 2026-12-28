@@ -52,6 +52,7 @@ type vector struct {
 	Env         map[string]string `json:"env"`
 	Context     string            `json:"context"`
 	OnError     string            `json:"on_error"`
+	Regex       string            `json:"regex"`
 	Separator   string            `json:"separator"`
 	Sinks       *[]string         `json:"sinks"`
 	Sink        string            `json:"sink"`
@@ -131,6 +132,9 @@ func (v *vector) mode() OnError {
 
 func (v *vector) load(env map[string]string, profiles []Profile, mode OnError) (*Config, []Diagnostic) {
 	opts := Options{Context: v.Context, Separator: v.Separator, Profiles: profiles, OnError: mode}
+	if v.Regex == "native" {
+		opts.Regex = Native
+	}
 	pairs := []string{}
 	for k, value := range env {
 		pairs = append(pairs, k+"="+value)

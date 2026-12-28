@@ -118,6 +118,18 @@ func TestEachSinkGetsWhatItsFilterPasses(t *testing.T) {
 	}
 }
 
+func TestFieldFiltersReachLoggerAttributesAndGroups(t *testing.T) {
+	logger, b := newLogger(t, "LOG_STDERR=warning, app{http.status>=500, tenant=acme}=debug")
+	app := logger.With("channel", "app", "tenant", "acme")
+	app.Debug("server error", slog.Group("http", "status", 503))
+	app.Debug("client error", slog.Group("http", "status", 404))
+	app.WithGroup("http").Debug("grouped", "status", 500)
+	logger.With("channel", "app", "tenant", "other").Debug("other tenant", slog.Group("http", "status", 503))
+	if got := strings.Join(b.lines("stderr"), "|"); got != "server error|grouped" {
+		t.Errorf("stderr: %s", got)
+	}
+}
+
 func TestASinkThatIsOffIsNotBuilt(t *testing.T) {
 	_, b := newLogger(t, "LOG_SINKS=stderr,file", "LOG_FILE=off")
 	if _, ok := b.outs["file"]; ok {

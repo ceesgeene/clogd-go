@@ -94,3 +94,13 @@ func (d *diagnostics) add(code DiagnosticCode, variable, text, message string) {
 	d.seen[key] = true
 	d.items = append(d.items, Diagnostic{Code: code, Variable: variable, Text: text, Message: message})
 }
+
+// addLint adds a finding for Config.Lint() only, such as W_NONPORTABLE_REGEX.
+func (d *diagnostics) addLint(code DiagnosticCode, variable, text, message string) {
+	for _, x := range d.lint {
+		if x.Code == code && x.Variable == variable && x.Text == text {
+			return
+		}
+	}
+	d.lint = append(d.lint, Diagnostic{Code: code, Variable: variable, Text: text, Message: message})
+}

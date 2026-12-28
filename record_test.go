@@ -20,6 +20,11 @@ func rec(channel string, level Level) *testRecord {
 	return &testRecord{channel: channel, level: int(level), fields: map[string]any{}}
 }
 
+func (r *testRecord) field(name string, value any) *testRecord {
+	r.fields[name] = value
+	return r
+}
+
 func (r *testRecord) Channel() string { return r.channel }
 func (r *testRecord) Level() int      { return r.level }
 func (r *testRecord) Message() string { return "" }

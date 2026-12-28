@@ -51,6 +51,8 @@ type Options struct {
 	// Profiles narrows the extended profiles to these (Core is always on); nil has every profile
 	// this build has. Fewer only to test E_UNSUPPORTED.
 	Profiles []Profile
+	// Regex is the dialect of field regexes and patterns: Portable (the zero value) or Native.
+	Regex Dialect
 	// OnError says what errors do: Throw (the zero value), Block or Drop.
 	OnError OnError
 }
@@ -190,8 +192,8 @@ func (o Options) String() string {
 		}
 		defaults[upper] = value
 	}
-	return fmt.Sprintf("clogd.Options{Prefix: %q, Defaults: %v, Sinks: %v, Context: %q, Separator: %q, Profiles: %v, OnError: %v}",
-		o.Prefix, defaults, o.Sinks, o.Context, o.Separator, o.Profiles, o.OnError)
+	return fmt.Sprintf("clogd.Options{Prefix: %q, Defaults: %v, Sinks: %v, Context: %q, Separator: %q, Profiles: %v, Regex: %v, OnError: %v}",
+		o.Prefix, defaults, o.Sinks, o.Context, o.Separator, o.Profiles, o.Regex, o.OnError)
 }
 
 // GoString is String, for %#v.
@@ -223,7 +225,7 @@ func Load(env []string, opts Options) (*Config, error) {
 	if env == nil {
 		env = os.Environ()
 	}
-	l := &loader{opts: opts, profiles: selectProfiles(opts.Profiles), d: &diagnostics{}}
+	l := &loader{opts: opts, profiles: selectProfiles(opts.Profiles, opts.Regex), d: &diagnostics{}}
 	l.prefix = strings.ToUpper(opts.Prefix)
 	if opts.Prefix == "" {
 		l.prefix = "LOG_"

@@ -8,4 +8,6 @@
 //
 // Levels map to severities as slog level + 9, clamped to 1–24: Debug 5, Info 9, Warn 13,
 // Error 17.
+//
+// Attributes are fields; groups make dotted paths (http.status).
 package clogdslog

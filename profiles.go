@@ -42,9 +42,10 @@ const (
 // profileSet is the profiles of one load: the compiled ones, narrowed to the requested ones.
 type profileSet struct {
 	fields, patterns, spans bool
+	regex                   Dialect
 }
 
-func selectProfiles(requested []Profile) profileSet {
+func selectProfiles(requested []Profile, regex Dialect) profileSet {
 	on := func(p Profile) bool {
 		if !p.Compiled() {
 			return false
@@ -63,6 +64,7 @@ func selectProfiles(requested []Profile) profileSet {
 		fields:   on(ProfileFields),
 		patterns: on(ProfilePatterns),
 		spans:    on(ProfileSpans),
+		regex:    regex,
 	}
 }
 
