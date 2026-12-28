@@ -12,4 +12,6 @@
 // Attributes are fields; groups make dotted paths (http.status).
 //
 // slog keeps no format string, so patterns match the message.
+//
+// slog records carry no spans, so span blocks never match.
 package clogdslog

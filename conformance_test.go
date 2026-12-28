@@ -67,7 +67,11 @@ type vectorCase struct {
 	Message  string         `json:"message"`
 	Template *string        `json:"template"`
 	Fields   map[string]any `json:"fields"`
-	Expect   bool           `json:"expect"`
+	Spans    []struct {
+		Name   string         `json:"name"`
+		Fields map[string]any `json:"fields"`
+	} `json:"spans"`
+	Expect bool `json:"expect"`
 }
 
 // vectorRecord is a record from a vector case. Fields named "message" or "template" are ordinary
@@ -78,6 +82,7 @@ type vectorRecord struct {
 	message  string
 	template *string
 	fields   map[string]any
+	spans    SpanList
 }
 
 func (r *vectorRecord) Channel() string { return r.channel }
@@ -90,6 +95,7 @@ func (r *vectorRecord) Template() (string, bool) {
 	return *r.template, true
 }
 func (r *vectorRecord) Field(path string) (any, bool) { return Dig(r.fields, path) }
+func (r *vectorRecord) Spans() Spans                  { return r.spans }
 
 var allProfiles = []Profile{ProfileCore, ProfileFields, ProfilePatterns, ProfileSpans}
 
@@ -168,6 +174,9 @@ func (v *vector) checkCases(config *Config, label string, failures *[]string) {
 			continue
 		}
 		record := &vectorRecord{channel: c.Channel, level: severity, message: c.Message, template: c.Template, fields: c.Fields}
+		for _, s := range c.Spans {
+			record.spans = append(record.spans, Span{Name: s.Name, Fields: s.Fields})
+		}
 		filter, ok := config.Filter(v.Sink)
 		allowed := ok && !filter.IsOff() && filter.Allows(record)
 		if allowed != c.Expect {
