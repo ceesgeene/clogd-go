@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Formatting and static checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clogd-go
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: clogd-go
+      # The conformance vectors come from the spec repository of the same owner, through a Go
+      # workspace, until the spec module is tagged.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/clogd-spec
+          path: clogd-spec
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - run: go work init . ../clogd-spec
+      - name: gofmt
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      # Staticcheck 2026.2.2, the module version of that release.
+      - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+
+  test:
+    name: Tests (Go ${{ matrix.go }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.22", stable]
+    defaults:
+      run:
+        working-directory: clogd-go
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: clogd-go
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/clogd-spec
+          path: clogd-spec
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - run: go work init . ../clogd-spec
+      - run: go test -race ./...
+
+  text:
+    name: Text
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx run editorconfig-checker
