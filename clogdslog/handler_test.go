@@ -130,6 +130,15 @@ func TestFieldFiltersReachLoggerAttributesAndGroups(t *testing.T) {
 	}
 }
 
+func TestPatternsMatchTheMessage(t *testing.T) {
+	logger, b := newLogger(t, "LOG_STDERR=info, !~^Health")
+	logger.Error("Health check failed")
+	logger.Info("order paid")
+	if got := strings.Join(b.lines("stderr"), "|"); got != "order paid" {
+		t.Errorf("stderr: %s", got)
+	}
+}
+
 func TestASinkThatIsOffIsNotBuilt(t *testing.T) {
 	_, b := newLogger(t, "LOG_SINKS=stderr,file", "LOG_FILE=off")
 	if _, ok := b.outs["file"]; ok {

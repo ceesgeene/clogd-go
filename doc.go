@@ -11,5 +11,6 @@
 //	filter, _ := config.Filter("stderr")
 //	filter.MayAllow(int(clogd.LevelDebug), "orders.payment")
 //
-// The package implements the Core and Fields profiles.
+// The package implements the Core profile and the extended profiles Fields
+// and Patterns.
 package clogd

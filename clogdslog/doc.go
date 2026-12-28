@@ -10,4 +10,6 @@
 // Error 17.
 //
 // Attributes are fields; groups make dotted paths (http.status).
+//
+// slog keeps no format string, so patterns match the message.
 package clogdslog

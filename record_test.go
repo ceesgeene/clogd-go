@@ -25,6 +25,11 @@ func (r *testRecord) field(name string, value any) *testRecord {
 	return r
 }
 
+func (r *testRecord) withTemplate(template string) *testRecord {
+	r.template = &template
+	return r
+}
+
 func (r *testRecord) Channel() string { return r.channel }
 func (r *testRecord) Level() int      { return r.level }
 func (r *testRecord) Message() string { return "" }

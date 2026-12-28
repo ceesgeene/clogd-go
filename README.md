@@ -5,7 +5,7 @@
 
 | Package | What |
 | --- | --- |
-| [`clogd`](https://pkg.go.dev/github.com/clogd/clogd-go) | The configuration: reads the variables, compiles a filter per sink. Implements the Core and Fields profiles. Standard library only. |
+| [`clogd`](https://pkg.go.dev/github.com/clogd/clogd-go) | The configuration: reads the variables, compiles a filter per sink. Implements the Core, Fields and Patterns profiles. Standard library only. |
 | [`clogdslog`](clogdslog) | A `log/slog` handler that sends each record to the sinks whose filter passes it. |
 
 ```go
