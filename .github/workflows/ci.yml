@@ -11,24 +11,12 @@ jobs:
   lint:
     name: Formatting and static checks
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: clogd-go
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: clogd-go
-      # The conformance vectors come from the spec repository of the same owner, through a Go
-      # workspace, until the spec module is tagged.
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/clogd-spec
-          path: clogd-spec
       - uses: actions/setup-go@v7
         with:
           go-version: stable
           cache: false
-      - run: go work init . ../clogd-spec
       - name: gofmt
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - run: go vet ./...
@@ -42,22 +30,12 @@ jobs:
       fail-fast: false
       matrix:
         go: ["1.22", stable]
-    defaults:
-      run:
-        working-directory: clogd-go
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: clogd-go
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/clogd-spec
-          path: clogd-spec
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
           cache: false
-      - run: go work init . ../clogd-spec
       - run: go test -race ./...
 
   text:

@@ -3,6 +3,9 @@
 [CLOGD (Compact Log Directives)](https://github.com/clogd/clogd-spec) for Go: decide through
 `LOG_*` environment variables which records reach which sink.
 
+Implements [CLOGD 0.2](https://clogd.github.io/spec/0.2/) with every profile
+(`clogd 0.2 core+fields+patterns+spans`).
+
 | Package | What |
 | --- | --- |
 | [`clogd`](https://pkg.go.dev/github.com/clogd/clogd-go) | The configuration: reads the variables, compiles a filter per sink. Implements the Core, Fields, Patterns and Spans profiles. Standard library only. |
@@ -46,21 +49,19 @@ Go 1.22 or later.
 
 `Load(env, Options)` takes the environment as `NAME=value` entries (nil reads `os.Environ()`) and
 an options struct whose zero value is the default: the `LOG_` prefix, every profile and
-`OnError: Throw`. Whether to offer a builder alongside it is an open decision.
+`OnError: Throw`.
 
 ## Development
 
 ```bash
-git clone https://github.com/clogd/clogd-spec ../clogd-spec
-go work init . ../clogd-spec
 go test -race ./...
 go vet ./...
 test -z "$(gofmt -l .)"
 ```
 
-The conformance tests take the vectors from the `github.com/clogd/clogd-spec` module. Until a
-version of it is tagged, a Go workspace with a checkout of the spec provides it, as above and in
-CI. To run the tests against another directory of vector files, set `CLOGD_VECTORS` to it.
+The conformance tests take the vectors from the `github.com/clogd/clogd-spec` module. To run them
+against a local checkout of the spec instead, set `CLOGD_VECTORS` to its `conformance/vectors`
+directory.
 
 ## License
 
